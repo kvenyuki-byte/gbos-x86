@@ -1,0 +1,28 @@
+name: Build gbOS86
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free Runner Disk Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/share/powershell /opt/hostedtoolcache /usr/local/hugo /usr/local/oryx /usr/lib/jvm
+          df -h /
+
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Run Build Script
+        run: |
+          chmod +x build.sh
+          printf "n\n3\n" | ./build.sh
+          ls -lh dist/
+
+      - name: Upload Image Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbOS86-image
+          path: dist/*.img*
+          compression-level: 6
